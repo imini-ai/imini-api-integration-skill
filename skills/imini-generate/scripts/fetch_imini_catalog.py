@@ -16,68 +16,24 @@ Usage:
 
 import argparse
 import json
-import re
 import sys
 import urllib.request
 from typing import Dict, List, Optional
+import _imini_common as imini
 
 LLMS_URL = "https://docs.imini.ai/llms.txt"
-
-LINE_RE = re.compile(
-    r'^-\s+(?P<category>.+?)\s+'
-    r'\[(?P<name>.+?)\]\((?P<doc_url>[^)]+)\):\s*'
-    r'(?P<description>.*?)'
-    r'(?:\s+Pricing[^:]*?:\s+(?P<pricing>.+?))?'
-    r'(?:\s+Spec:\s+(?P<spec_url>\S+))?$'
-)
-
-MODEL_ID_RE = re.compile(r'[a-z][a-z0-9_-]*/[a-z0-9.\-]+')
-
-API_SECTIONS = {
-    "Task Query": "task-query",
-    "Image Models (POST /v1/images/generate)": "image",
-    "Video Models (POST /v1/videos/generate)": "video",
-}
-
 
 def fetch(url: str = LLMS_URL, timeout: int = 30) -> str:
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "imini-skill-catalog-fetcher/0.1"},
+        headers={"User-Agent": imini.USER_AGENT},
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8")
 
 
 def parse(content: str) -> List[Dict]:
-    records: List[Dict] = []
-    current_section: Optional[str] = None
-
-    for raw_line in content.splitlines():
-        line = raw_line.strip()
-        if line.startswith("## "):
-            current_section = line[3:].strip()
-            continue
-        if not line.startswith("- "):
-            continue
-        record_type = API_SECTIONS.get(current_section or "")
-        if not record_type:
-            continue
-
-        match = LINE_RE.match(line)
-        if not match:
-            continue
-
-        record = match.groupdict()
-        record["section"] = current_section
-        record["type"] = record_type
-
-        model_match = MODEL_ID_RE.search(record["category"])
-        record["model_id"] = model_match.group(0) if model_match else None
-
-        records.append(record)
-
-    return records
+    return imini.parse_catalog(content)
 
 
 def filter_records(
@@ -137,10 +93,12 @@ def main() -> None:
         action="store_true",
         help="Suppress the 'Pricing' line in human output (pricing is always included in --json).",
     )
+    parser.add_argument("--refresh-cache", action="store_true", help="Refresh the default catalog cache.")
     args = parser.parse_args()
 
     try:
-        content = fetch(args.url)
+        content = (imini.fetch_catalog(refresh=args.refresh_cache, logger=imini.Logger())
+                   if args.url == LLMS_URL else fetch(args.url))
     except Exception as exc:
         print(f"Failed to fetch catalog from {args.url}: {exc}", file=sys.stderr)
         sys.exit(1)

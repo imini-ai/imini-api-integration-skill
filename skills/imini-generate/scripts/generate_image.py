@@ -17,9 +17,7 @@ Example:
 from __future__ import annotations
 
 import argparse
-import json
 import sys
-from pathlib import Path
 from typing import Any, Dict, List
 
 import _imini_common as imini
@@ -44,9 +42,7 @@ def build_payload(args: argparse.Namespace) -> Dict[str, Any]:
         payload["aspect_ratio"] = args.aspect_ratio
 
     if args.num_images is not None:
-        # Some models accept `n`, others might accept `num_images`. nano-banana family
-        # uses `n` per published examples. Override with --extra if your model differs.
-        payload["n"] = args.num_images
+        payload["num"] = args.num_images
 
     if args.quality:
         # openai/gpt-image-2 uses `quality` (low/medium/high).
@@ -61,9 +57,13 @@ def build_payload(args: argparse.Namespace) -> Dict[str, Any]:
     if images:
         payload["images"] = images
 
+    extra_params = imini.parse_json_arg(args.extra_params, flag_name="--extra-params")
+    if extra_params:
+        payload["extra_params"] = extra_params
+
     # Escape hatch: arbitrary root-level merge
     payload.update(imini.parse_json_arg(args.extra, flag_name="--extra"))
-
+    imini.validate_payload(payload)
     return payload
 
 
@@ -74,7 +74,7 @@ def cmd_list_models(args: argparse.Namespace) -> int:
     if not models:
         logger.error("No image models found in catalog.")
         return 2
-    print(f"Image models available on imini (catalog from {imini.LLMS_URL}):\n")
+    print(f"Documented image models (catalog from {imini.LLMS_URL}):\n")
     print(imini.format_model_list(models))
     return 0
 
@@ -88,10 +88,6 @@ def cmd_generate(args: argparse.Namespace) -> int:
     if args.print_request:
         print(imini.preview_payload(payload))
         return 0
-
-    if args.prompt is None:
-        logger.error("--prompt is required (use --prompt - to read from stdin).")
-        return 2
 
     api_key = imini.resolve_api_key(args.api_key, logger=logger)
 
@@ -115,7 +111,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
 
     # Poll until terminal — flat 10-minute default
     timeout = args.timeout if args.timeout is not None else imini.IMAGE_TIMEOUT_DEFAULT
-    logger.info(f"→ Polling (hard timeout {int(timeout)}s)...")
+    logger.info(f"→ Polling (polling budget {int(timeout)}s)...")
     result = imini.poll(
         imini.IMAGE_QUERY,
         task_id,
@@ -125,35 +121,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
         logger=logger,
     )
 
-    images = result.get("images") or []
-    if not images:
-        logger.warn("Task succeeded but result.images is empty.")
-        return 1
-
-    logger.info(f"✓ Generated {len(images)} image(s).")
-
-    if args.no_download:
-        for i, img in enumerate(images):
-            print(f"{i}\t{img.get('url')}\t{img.get('width')}x{img.get('height')}")
-        return 0
-
-    out_paths = imini.resolve_output_paths(
-        Path(args.output).expanduser() if args.output else None,
-        task_id,
-        len(images),
-        default_suffix=".png",
-    )
-
-    for img, out_path in zip(images, out_paths):
-        url = img.get("url")
-        if not url:
-            logger.warn(f"Image entry missing url: {img}")
-            continue
-        size = imini.download(url, out_path, logger=logger)
-        meta = f"{img.get('width', '?')}x{img.get('height', '?')}"
-        logger.info(f"  saved → {out_path}  ({size:,} bytes, {meta})")
-
-    return 0
+    return imini.save_result(result, task_id, "images", args.output, args.no_download, logger=logger)
 
 
 def _read_prompt(value: str) -> str:
@@ -169,7 +137,7 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Notes:\n"
-            "  * Model IDs and field names are not hardcoded. Use --list-models to see\n"
+            "  * Use --list-models to discover public model IDs and read the spec for\n"
             "    what's currently available, and --extra '<json>' to send fields this\n"
             "    CLI doesn't expose directly.\n"
             "  * IMINI_API_KEY must be set in your shell (export IMINI_API_KEY=...).\n"
@@ -198,7 +166,7 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
     p.add_argument("--aspect-ratio",
                    help="Aspect ratio, e.g. 1:1, 16:9, 9:16, 4:3, 21:9 (model-dependent).")
     p.add_argument("--num-images", type=int,
-                   help="Number of images to generate (sent as 'n'). Model-dependent.")
+                   help="Number of images (Router num, 1-4; model rules may further restrict it).")
     p.add_argument("--quality",
                    help="Quality tier (low / medium / high). Used by openai/gpt-image-2.")
 
@@ -211,6 +179,7 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
                         "sets reference_type=style (e.g. nano-banana-pro style transfer).")
 
     # Escape hatch
+    p.add_argument("--extra-params", metavar="JSON", help="Documented model fields inside extra_params.")
     p.add_argument("--extra", metavar="JSON",
                    help="JSON object merged into the request body at the root level. "
                         "Use this for fields this CLI doesn't expose, or for model-specific "
@@ -222,8 +191,8 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
                         "Resume with poll_image_task.py --task-id <id>.")
     p.add_argument("--no-download", action="store_true",
                    help="Don't download result files. Print URLs to stdout instead.")
-    p.add_argument("--timeout", type=float, metavar="SECONDS",
-                   help="Hard timeout from submit to succeeded. Default 600s (10 min) "
+    p.add_argument("--timeout", type=imini.positive_seconds, metavar="SECONDS",
+                   help="Polling budget after submit. Default 600s (10 min) "
                         "for all image models. Override per-call if needed.")
     p.add_argument("--print-request", action="store_true",
                    help="Print the JSON body that would be sent and exit. Doesn't need an API key.")
@@ -239,14 +208,13 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
 def main(argv: List[str]) -> int:
     args = parse_args(argv)
 
-    if args.list_models:
-        return cmd_list_models(args)
-
-    if not args.model:
+    if not args.list_models and not args.model:
         print("error: --model is required (or use --list-models to see what's available)", file=sys.stderr)
         return 2
 
     try:
+        if args.list_models:
+            return cmd_list_models(args)
         return cmd_generate(args)
     except imini.IminiError as e:
         print(f"\n✗ {e}", file=sys.stderr)

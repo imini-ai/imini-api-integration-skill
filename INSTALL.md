@@ -1,6 +1,6 @@
 # Install imini API Integration Skill
 
-This skill ships **one** capability — generating production-ready async code that integrates imini Open Platform image and video generation into any project. It works with Claude Code, Codex, Cursor, OpenCode, OpenClaw, Hermes, and 50+ other agents that load Markdown-based skills.
+This skill runs image/video generation through bundled scripts or generates async integration code for your project. It is designed for AI agents including Claude Code, Codex, Cursor, and OpenClaw.
 
 ## Quick decision
 
@@ -18,9 +18,9 @@ This skill ships **one** capability — generating production-ready async code t
 
 ---
 
-## 1. `npx skills add` (recommended — works on 55+ agents)
+## 1. `npx skills add` (recommended)
 
-[`vercel-labs/skills`](https://github.com/vercel-labs/skills) auto-detects the active agent (Claude Code / Codex / Cursor / OpenCode / OpenClaw / Hermes / Junie / Augment / … 55 total) and installs the skill into its conventional skills directory:
+[`vercel-labs/skills`](https://github.com/vercel-labs/skills) detects compatible agents and installs the skill into their skills directories:
 
 ```bash
 npx skills add imini-ai/imini-api-integration-skill
@@ -128,11 +128,11 @@ For "generate me an image / video right now" the skill ships executable scripts.
 # Sanity check: list available models (works offline after first 24h cache hit)
 python3 ~/.<agent>/skills/imini-generate/scripts/generate_image.py --list-models
 
-# Generate a 1K image (~50 credits, fastest model)
+# Preview without making a paid request (remove --print-request to generate)
 python3 ~/.<agent>/skills/imini-generate/scripts/generate_image.py \
     --model google/nano-banana \
     --prompt "a tiny test image" \
-    --output ./test.png
+    --output ./test.png --print-request
 ```
 
 Substitute `<agent>` with `claude` / `codex` / `cursor` as appropriate. In conversation, just ask:
@@ -152,9 +152,25 @@ The agent should detect Path B (codegen) and produce a Python/Node/TS/cURL snipp
 - Submits to `/v1/images/generate`
 - Polls `/v1/images/tasks/{task_id}` with jittered backoff, checking for `succeeded` / `failed` (NOT `completed` / `running`)
 - Iterates `images[]` for the URL (not just `[0]`)
-- Surfaces structured errors (`error.code` / `error.message` / `error.request_id`)
+- Preserves partial outputs on failed tasks and submits POST only once
+- Surfaces structured errors and top-level task `request_id` (HTTP errors use `error.request_id`)
 
 ## Updating
+
+Inspect an installed copy without needing the repository root:
+
+```bash
+python3 "${SKILL_DIR}/scripts/check_update.py" --version
+python3 "${SKILL_DIR}/scripts/check_update.py" --check-update
+```
+
+Set `SKILL_DIR` to the installed `imini-generate` directory. The first command
+is offline; the second checks GitHub's latest stable Release without credentials.
+It only reports availability, never installs. No automatic check runs when using
+generation scripts. If no Release exists, or the request fails, it reports an
+unavailable check rather than claiming the installation is current.
+See [version and update details](skills/imini-generate/references/updates.md).
+Use your original install method below and preserve local edits or version pins.
 
 | Install method | Update command |
 |---|---|
@@ -186,6 +202,7 @@ imini-api-integration-skill/         # repo root = marketplace root AND plugin r
 ├── skills/
 │   └── imini-generate/             # the skill itself — installed at ~/.<agent>/skills/imini-generate/
 │       ├── SKILL.md                 # main workflow
+│       ├── VERSION                  # version included in standalone installs
 │       ├── references/              # decision tree, error guide, code templates
 │       └── scripts/                 # live catalog fetcher + Path A generate/poll scripts
 ├── setup                            # universal bash installer

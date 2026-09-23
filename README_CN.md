@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <em>🚀 imini 开放平台的官方 skill —— 覆盖 55+ agent（Claude Code、Codex、Cursor、OpenCode、OpenClaw、Hermes 等），通过开放的 <a href="https://github.com/vercel-labs/skills">skills</a> 生态发布</em>
+  <em>🚀 imini 开放平台的官方 skill —— 面向 Claude Code、Codex、Cursor、OpenClaw 等 AI Agent，通过开放的 <a href="https://github.com/vercel-labs/skills">skills</a> 生态发布</em>
 </p>
 
 <p align="center">
@@ -12,29 +12,29 @@
 
 <p align="center">
   <a href="https://opensource.org/licenses/MIT"><img alt="License" src="https://img.shields.io/badge/License-MIT-blue.svg" /></a>
-  <a href="https://github.com/vercel-labs/skills"><img alt="Agents" src="https://img.shields.io/badge/Agents-55%2B-blueviolet.svg" /></a>
+  <a href="https://github.com/vercel-labs/skills"><img alt="Agents" src="https://img.shields.io/badge/Agents-compatible-blueviolet.svg" /></a>
   <a href="https://claude.com/claude-code"><img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-supported-8A3FFC.svg" /></a>
   <a href="#"><img alt="Codex" src="https://img.shields.io/badge/Codex-supported-10A37F.svg" /></a>
   <a href="#"><img alt="Cursor" src="https://img.shields.io/badge/Cursor-supported-000000.svg" /></a>
-  <a href="https://docs.imini.ai"><img alt="Models" src="https://img.shields.io/badge/Models-10-green.svg" /></a>
+  <a href="https://docs.imini.ai"><img alt="Models" src="https://img.shields.io/badge/Models-dynamic-green.svg" /></a>
   <a href="https://imini.ai"><img alt="Platform" src="https://img.shields.io/badge/Platform-imini.ai-0070F3.svg" /></a>
 </p>
 
 ## ✨ 这是什么
 
-一个跨 agent 的 skill，**自动**为你的图像/视频生成需求挑对 imini 模型、估算积分成本，并根据使用场景**直接调用预置脚本**（一次性生成）或**生成可投产的异步代码**（集成进你的项目）。无需对比模型、无需写样板代码、无需猜测最佳参数。
+一个跨 agent 的 skill，**自动**为你的图像/视频生成需求挑对 imini 模型、估算积分成本，并根据使用场景**直接调用预置脚本**（一次性生成）或**生成异步集成代码**（集成进你的项目）。通过统一的提交、轮询和结果提取流程完成生成或集成。
 
-支持任何加载 Markdown skill 的 agent —— Claude Code、Codex、Cursor 等等。一行命令跨 agent 安装见 [INSTALL.md](./INSTALL.md)。
+适用于 Claude Code、Codex、Cursor、OpenClaw 等 AI Agent。安装方式见 [INSTALL.md](./INSTALL.md)。
 
 ## 🎯 核心能力
 
 - 🧠 **自动选型** — 描述你要生成的内容，skill 挑对 imini 模型
-- 🔄 **始终最新** — 模型清单实时从 `docs.imini.ai/llms.txt` 拉取，**上新模型你无需重装 skill**
+- 🔄 **动态模型清单** — 从 `docs.imini.ai/llms.txt` 获取模型与定价，参数以对应 OpenAPI Spec 为准
 - ⚡ **两条路并存** — Path A 一次性生成（直接调脚本）/ Path B 集成代码生成（产出模板）
 - 💻 **多语言输出**（Path B） — Python（同步 + 异步）/ Node.js / TypeScript / cURL
 - 💰 **成本估算** — 运行前告诉你大约消耗多少积分
-- 🛡️ **内置错误处理** — 429 / 5xx 指数退避 + 抖动，4xx 完整暴露 `error.code` / `message` / `request_id`
-- 🎨 **零 context 浪费** — Path A 走脚本时不再把代码模板载入对话
+- 🛡️ **内置错误处理** — 查询遇到临时限流 / 5xx 时退避重试，保留错误码与请求 ID；提交失败不盲目重试
+- 🎨 **按需加载** — Path A 走脚本时不再把代码模板载入对话
 
 ## 🤖 支持的模型
 
@@ -42,23 +42,22 @@
 
 | 模型 ID | 底层 | 特点 |
 |---|---|---|
-| `google/nano-banana` | Gemini 2.5 Flash Image | 🏃 快速、低成本，1K |
-| `google/nano-banana-pro` | Gemini 3 Pro Image | 🎯 最高 4K，最多 14 张参考图，支持 asset / style 两种参考模式 |
-| `google/nano-banana-2` | Gemini 3.1 Flash Image | 🎚️ 512 / 1K / 2K / 4K 多档位，最多 14 张参考图 |
-| `openai/gpt-image-2` | OpenAI gpt-image-2 | 🎛️ 1K / 2K / 4K × low / medium / high 质量两维独立 |
+| `google/nano-banana` | Gemini 2.5 Flash Image | 🏃 快速图像生成，分辨率以当前 Spec 为准 |
+| `google/nano-banana-pro` | Gemini 3 Pro Image | 🎯 高分辨率图像，支持 asset / style 参考，组合限制以 Spec 为准 |
+| `google/nano-banana-2` | Gemini 3.1 Flash Image | 🎚️ 多档分辨率与参考图输入，档位和数量以 Spec 为准 |
+| `openai/gpt-image-2` | OpenAI gpt-image-2 | 🎛️ 图像生成与编辑，质量和分辨率组合以 Spec 为准 |
 
 ### 🎬 视频模型
 
 | 模型 ID | 底层 | 特点 |
 |---|---|---|
-| `kling/kling-v3` | 可灵 3.0 | 🎞️ 文/图生视频、首尾帧、多参考图 |
+| `kling/kling-v3` | 可灵 3.0 | 🎞️ 文/图生视频、首尾帧，不支持多张 asset 参考图 |
 | `kling/kling-v3-omni` | 可灵 3.0 Omni | 🎥 在 v3 基础上新增**参考视频**输入，最高 1080P |
-| `kling/kling-v3-motion-control` | 可灵 3.0 Motion Control | 🕺 用参考视频的动作驱动一个角色 |
-| `doubao/seedance-2.0` | Seedance 2.0 | 🧬 多模态参考（图 + 视频 + 音频），480P / 720P |
-| `doubao/seedance-2.0-fast` | Seedance 2.0 Fast | 💸 能力与 2.0 一致，成本更低，480P / 720P |
+| `doubao/seedance-2.0` | Seedance 2.0 | 🧬 多模态参考（图 + 视频 + 音频），分辨率以 Spec 为准 |
+| `doubao/seedance-2.0-fast` | Seedance 2.0 Fast | 💸 多模态视频生成，能力与价格以该变体 Spec 为准 |
 | `dashscope/happyhorse-1.0` | HappyHorse 1.0 | ✂️ 文/图/参考生视频 **+ 视频编辑**，一个模型搞定 |
 
-> 📡 实时清单（永远是最新）：https://docs.imini.ai/llms.txt —— 由 `fetch_imini_catalog.py` 在脚本里实时拉取，**生产环境清单永不过期**。
+> 📡 以上为部分模型示例；完整清单见 https://docs.imini.ai/llms.txt 。脚本使用 24 小时缓存，可用 `--refresh-cache` 刷新；新增协议能力仍可能需要更新 skill。
 
 ## 🚀 快速上手
 
@@ -70,7 +69,7 @@
 npx skills add imini-ai/imini-api-integration-skill
 ```
 
-支持 Claude Code、Codex、Cursor、OpenCode、OpenClaw、Hermes 等 50+ agent —— `npx skills` 会自动检测你装的是哪个 agent，把 skill 放到对应的 skills 目录里。
+可为 Claude Code、Codex、Cursor、OpenClaw 等兼容 Agent 安装 —— `npx skills` 会自动检测你装的是哪个 agent，把 skill 放到对应的 skills 目录里。
 
 或者如果你用 Claude Code、习惯它原生的 plugin 流程：
 
@@ -90,7 +89,7 @@ npx skills add imini-ai/imini-api-integration-skill
 "用 kling-v3 生成一段 5 秒 1080P 的无人机航拍山脉视频"
 ```
 
-Agent 会**直接调用预置的 Python 脚本** —— 不再每次生成新代码、不再每次 burn token 重新推导 submit/poll 逻辑。几秒后生成的文件就落到你当前目录。
+Agent 会**直接调用预置的 Python 脚本** —— 不再每次生成新代码、不再每次 burn token 重新推导 submit/poll 逻辑。生成完成后将文件保存到你当前目录，耗时取决于模型和任务。
 
 **Path B · 🛠️ 集成代码** —— 想把 imini 写进你自己的项目时：
 
@@ -114,9 +113,9 @@ Skill 会根据你的意图自动路由：
 无论走哪条路径，skill 都会：
 
 1. ✅ 检测环境（Path A 需要 Python 3.8+；Path B 视语言而定 Node 18+ / Python / cURL）
-2. ✅ 从你 shell 的 `$IMINI_API_KEY` 读取密钥 —— **不会让你把 key 贴进对话**
+2. ✅ 实际生成时从你 shell 的 `$IMINI_API_KEY` 读取密钥 —— **不会让你把 key 贴进对话**
 3. ✅ 实时拉取 `docs.imini.ai/llms.txt` 模型清单（24 小时本地缓存兜底）
-4. ✅ 推荐模型 + 成本估算，明确得到你确认后再执行
+4. ✅ 推荐模型 + 成本估算，付费生成须得到授权；只写代码或预览请求不提交任务
 5. ✅ Path A 跑脚本 / Path B 生成代码 —— 都内置抖动、429 退避、结构化错误处理、多结果迭代
 
 ## 💡 使用示例
@@ -128,9 +127,9 @@ Skill 会根据你的意图自动路由：
 **Agent**（装了本 skill 后）：
 
 - 选中 `google/nano-banana-pro` —— 支持 4K + style 参考
-- 成本估算：**约 200 积分/张**
-- **直接调** `python3 scripts/generate_image.py --model google/nano-banana-pro --prompt "..." --resolution 4K --output ./out.png`
-- 几十秒后给你文件路径
+- 成本估算：**按当前模型定价和 4K 档位计算**
+- **直接调** `python3 skills/imini-generate/scripts/generate_image.py --model google/nano-banana-pro --prompt "..." --resolution 4K --output ./out.png`
+- 生成完成后给你文件路径
 
 ### 示例 2 · 🎥 Path A 生成 1080P 视频
 
@@ -138,10 +137,10 @@ Skill 会根据你的意图自动路由：
 
 **Agent**：
 
-- 选中 `kling/kling-v3-omni` —— **唯一支持 1080P + 参考视频**
-- 成本估算：**约 2,200 积分**（10 秒 × 220 积分/秒）
-- 直接调 `generate_video.py --model kling/kling-v3-omni --reference-video ./ref.mp4 --duration 10 --resolution 1080P --output ./out.mp4`
-- 💡 提示：若可接受 720P，`doubao/seedance-2.0-fast` 配合参考视频会便宜很多，可让 skill 对比价格再决定
+- 选中 `kling/kling-v3-omni` —— 支持参考视频，先核对当前 1080P 参数组合
+- 成本估算：**按当前 1080P 参考视频档位 × 10 秒计算**
+- 直接调 `python3 skills/imini-generate/scripts/generate_video.py --model kling/kling-v3-omni --prompt "..." --reference-video https://example.com/ref.mp4 --duration 10 --resolution 1080P --output ./out.mp4`
+- 💡 提示：可让 skill 对比其他兼容模型在相同参数下的价格再决定
 
 ### 示例 3 · ⚡ Path B 批量集成代码
 
@@ -150,13 +149,15 @@ Skill 会根据你的意图自动路由：
 **Agent**：
 
 - 识别为 Path B（集成进项目）
-- 生成异步 Python 代码（`aiohttp` + 信号量），按 `references/integration_examples.md` 模板
+- 生成异步 Python 代码（标准库 executor + 信号量），按 `references/integration_examples.md` 模板
 - 内置 ±20% 抖动、429 退避、结构化错误处理、`images[]` 迭代提取
 - 记录每次提交的 `task_id` + 估算积分
 
 ## 🛠️ 进阶特性
 
 ### 🔍 模型清单脚本
+
+下面命令从仓库根目录执行；安装后请使用实际 Skill 目录中的脚本路径。示例 `https://example.com/ref.mp4` 须替换为你的公网视频 URL，不支持直接传本地视频路径。
 
 直接使用解析器：
 
@@ -165,13 +166,13 @@ Skill 会根据你的意图自动路由：
 python3 skills/imini-generate/scripts/fetch_imini_catalog.py
 
 # 按类型筛选
-python3 .../scripts/fetch_imini_catalog.py --type video
+python3 skills/imini-generate/scripts/fetch_imini_catalog.py --type video
 
 # 查单个模型（含定价）
-python3 .../scripts/fetch_imini_catalog.py --model google/nano-banana-pro
+python3 skills/imini-generate/scripts/fetch_imini_catalog.py --model google/nano-banana-pro
 
 # JSON 输出给工具链用
-python3 .../scripts/fetch_imini_catalog.py --json
+python3 skills/imini-generate/scripts/fetch_imini_catalog.py --json
 ```
 
 Path A 的 generate 脚本内置 `--list-models` 子命令，效果等同。
@@ -181,7 +182,7 @@ Path A 的 generate 脚本内置 `--list-models` 子命令，效果等同。
 Path A 脚本支持 `--print-request` —— **不打 API、不需要 Key**，先看会发什么 JSON 出去：
 
 ```bash
-python3 .../scripts/generate_image.py \
+python3 skills/imini-generate/scripts/generate_image.py \
     --model google/nano-banana-pro \
     --prompt "test" --resolution 4K \
     --print-request
@@ -201,14 +202,24 @@ base64 编码的本地图片自动截断显示（不会刷屏）。
 长视频可以 `--async` 提交后立即返回 task_id，关电脑或换会话后再用 `poll_video_task.py` 续：
 
 ```bash
-TASK_ID=$(python3 .../scripts/generate_video.py \
+TASK_ID=$(python3 skills/imini-generate/scripts/generate_video.py \
     --model doubao/seedance-2.0 \
-    --prompt "..." --duration 15 --reference-video ./ref.mp4 \
+    --prompt "..." --duration 15 --reference-video https://example.com/ref.mp4 \
     --async)
 
 # 过一会儿...
-python3 .../scripts/poll_video_task.py --task-id "$TASK_ID" --output ./out.mp4
+python3 skills/imini-generate/scripts/poll_video_task.py --task-id "$TASK_ID" --output ./out.mp4
 ```
+
+### 🔄 版本与更新
+
+`skills/imini-generate/VERSION` 标识安装版本。手动检查：
+
+```bash
+python3 skills/imini-generate/scripts/check_update.py --check-update
+```
+
+只检查版本，不会自动修改安装文件，也不会提交生成任务。更新方式见 [更新说明](skills/imini-generate/references/updates.md)。
 
 ### 📦 零外部依赖
 
@@ -225,14 +236,19 @@ imini-api-integration-skill/
 ├── .cursor-plugin/plugin.json       # Cursor manifest
 ├── skills/
 │   └── imini-generate/             # skill 本体 —— 装到 ~/.<agent>/skills/imini-generate/
+│       ├── VERSION                  # 安装版本
 │       ├── SKILL.md                 # 工作流入口（Path A 跑脚本 / Path B 生代码）
-│       ├── references/              # Path B（生代码）专用
+│       ├── references/              # 按场景加载
 │       │   ├── workflow.md            # 异步任务状态机 + 轮询策略
 │       │   ├── model_selection.md     # 选型决策树
 │       │   ├── integration_examples.md  # Python / Node.js / TS / cURL 模板
+│       │   ├── prompting.md           # 提示词与参考素材
+│       │   ├── updates.md             # 检查版本与更新
 │       │   └── errors.md              # 超时表 + 错误码 + 重试策略
 │       └── scripts/                 # Path A（直接生成）+ catalog 脚本
-│           ├── _imini_common.py      # submit/poll/上传/下载/错误处理 共享内核
+│           ├── _version.py           # 共享版本读取
+│           ├── check_update.py       # 手动检查更新
+│           ├── _imini_common.py      # submit/poll/媒体编码/下载/错误处理 共享内核
 │           ├── generate_image.py     # CLI：图像生成
 │           ├── generate_video.py     # CLI：视频生成
 │           ├── poll_image_task.py    # CLI：用 task_id 续 poll 图
@@ -255,7 +271,7 @@ imini-api-integration-skill/
 
 ## 🎨 Path B 支持的输出语言
 
-- 🐍 **Python** —— 同步（`urllib`，零依赖）+ 异步（`aiohttp ≥ 3.9`）
+- 🐍 **Python** —— 同步（`urllib`，零依赖）+ 异步（标准库 executor + 信号量）
 - 📜 **Node.js** —— 原生 `fetch`（**需要 Node 18+**）
 - 📘 **TypeScript** —— 原生 `fetch`，带完整类型（需要 Node 18+）
 - 🔧 **cURL** —— 两步式提交 + 轮询脚本
@@ -278,7 +294,6 @@ imini-api-integration-skill/
 6. 调试结果迭代
    (images[] vs images[0])
 7. 估算积分预算
-⏱️ 耗时：30–60 分钟
 🔁 每次会话还要重复 codegen
 ```
 
@@ -290,10 +305,7 @@ imini-api-integration-skill/
 ```
 1. 自然语言告诉 agent
 2. 一次性生成 → 直接跑预置脚本
-   集成进项目 → 拿到生产级模板
-⏱️ 耗时：
-   Path A 一次性：< 1 分钟
-   Path B 集成：  2–3 分钟
+   集成进项目 → 拿到异步集成模板
 🚀 不再每次会话重写
    submit/poll boilerplate
 ```
@@ -305,7 +317,7 @@ imini-api-integration-skill/
 ## ✅ 依赖
 
 - 🐍 Python 3.8+ —— Path A 脚本必备（仅标准库，无需 `pip install`）
-- 🤖 任意加载 Markdown skill 的 agent —— [Claude Code](https://claude.com/claude-code) / Codex / Cursor / OpenCode / OpenClaw / Hermes / [其他 50+](https://github.com/vercel-labs/skills#supported-agents)
+- 🤖 AI Agent（需具备 Skill 加载及相应工具执行能力）—— [Claude Code](https://claude.com/claude-code) / Codex / Cursor / OpenCode / OpenClaw / Hermes / [其他兼容 Agent](https://github.com/vercel-labs/skills#supported-agents)
 - （Path B 生成 JS/TS 代码时）Node.js 18+ —— 原生 `fetch`
 
 ## 🔗 相关链接

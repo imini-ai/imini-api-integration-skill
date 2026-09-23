@@ -1,7 +1,7 @@
 {
   "name": "imini",
-  "version": "0.5.2",
-  "description": "imini Open Platform integration helper — selects the right AIGC image/video model, estimates credit cost, and generates production-ready async task code (submit + poll) for nano-banana, gpt-image-2, kling, seedance, happyhorse, and more.",
+  "version": "0.6.0",
+  "description": "Generate images and videos with imini, or integrate its asynchronous API with model discovery, task recovery, and partial-result handling.",
   "author": {
     "name": "imini",
     "url": "https://imini.ai"
