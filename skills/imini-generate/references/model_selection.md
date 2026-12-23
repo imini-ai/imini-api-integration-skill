@@ -48,7 +48,7 @@ Fetch the selected model's OpenAPI Spec before building parameters, even when it
 
 ### A.5 Need Midjourney image generation
 
-- **`mj-v8.2-imagine`** accepts up to five optional reference images. Use `extra_params.mj_hd: true` for Fast HD. The default is Fast. Omit `mj_profile`.
+- **`mj-v8.2-imagine`** accepts up to five optional reference images. Use `extra_params.mj_hd: true` for Fast HD. The default is Fast.
 - **`mj-v9-imagine`** accepts one optional reference image and `extra_params.mj_thinking` at 1K or 2K (default 2K). At 4K, use text input and omit the reference image and Thinking mode.
 - For both models, use `--reference-image` for content references and `extra_params.mj_sref` for style image URLs or style codes. Separate multiple style references with spaces.
 - Send `--num-images 4` for one group. Quote the group price for the chosen model and resolution. [Midjourney pricing](https://docs.imini.ai/en/guide/pricing#midjourney)
