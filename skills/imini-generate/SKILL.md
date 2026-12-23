@@ -60,6 +60,8 @@ This pulls the catalog from `https://docs.imini.ai/llms.txt` (with a 24h offline
 
 For deciding which model fits a stated need, consult `references/model_selection.md`. For exact pricing of complex scenarios (Seedance with reference video etc.), point to https://docs.imini.ai/en/guide/pricing.
 
+For Midjourney V8.2 and V9, quote the price for one four-image group. See the [Midjourney model notes](references/model_selection.md#a5-need-midjourney-image-generation) for reference limits, resolution options, and request examples.
+
 Fetch the selected model's `Spec:` URL before constructing parameters, even if the user named the model. This applies to both paths. Explain incompatible inputs rather than silently dropping references or switching models. Estimates come from the current pricing; they are not confirmed account charges.
 
 ### A3 — Run the script

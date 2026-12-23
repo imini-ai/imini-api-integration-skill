@@ -46,6 +46,25 @@ Fetch the selected model's OpenAPI Spec before building parameters, even when it
 - Pick this when the user explicitly wants the OpenAI model, or its documented editing controls
 - Estimate cost for the actual quality, resolution and image count
 
+### A.5 Need Midjourney image generation
+
+- **`mj-v8.2-imagine`** accepts up to five optional reference images. Use `extra_params.mj_hd: true` for Fast HD. The default is Fast. Omit `mj_profile`.
+- **`mj-v9-imagine`** accepts one optional reference image and `extra_params.mj_thinking` at 1K or 2K (default 2K). At 4K, use text input and omit the reference image and Thinking mode.
+- For both models, use `--reference-image` for content references and `extra_params.mj_sref` for style image URLs or style codes. Separate multiple style references with spaces.
+- Send `--num-images 4` for one group. Quote the group price for the chosen model and resolution. [Midjourney pricing](https://docs.imini.ai/en/guide/pricing#midjourney)
+
+```bash
+python3 "${SKILL_DIR}/scripts/generate_image.py" \
+  --model mj-v8.2-imagine --prompt "Trail shoe beside a forest stream" \
+  --reference-image ./shoe.webp --reference-image ./forest.jpg \
+  --num-images 4 --extra-params '{"mj_hd":true}' --print-request
+
+python3 "${SKILL_DIR}/scripts/generate_image.py" \
+  --model mj-v9-imagine --prompt "Ceramic vase in soft natural light" \
+  --resolution 2K --reference-image ./vase.png \
+  --num-images 4 --extra-params '{"mj_thinking":true}' --print-request
+```
+
 ### Image quick picks
 
 | User need | Recommended |
@@ -54,6 +73,8 @@ Fetch the selected model's OpenAPI Spec before building parameters, even when it
 | 4K + style reference | `google/nano-banana-pro` |
 | 512 thumbnail | `google/nano-banana-2` |
 | GPT Image quality controls | `openai/gpt-image-2` |
+| Midjourney with multiple reference images | `mj-v8.2-imagine` |
+| Midjourney up to 4K | `mj-v9-imagine` |
 | Unsure | Compare compatible candidates by the user's priorities |
 
 ## B. Video models

@@ -46,6 +46,8 @@ Designed for AI agents including Claude Code, Codex, Cursor, and OpenClaw. See [
 | `google/nano-banana-pro` | Gemini 3 Pro Image | 🎯 High-resolution images, asset / style refs; check Spec for combinations |
 | `google/nano-banana-2` | Gemini 3.1 Flash Image | 🎚️ Multiple resolution tiers and references; check Spec for limits |
 | `openai/gpt-image-2` | OpenAI gpt-image-2 | 🎛️ Image generation/editing; check Spec for quality-resolution combinations |
+| `mj-v8.2-imagine` | Midjourney V8.2 | Fast / Fast HD with up to five reference images |
+| `mj-v9-imagine` | Midjourney V9 | Up to one reference image at 1K / 2K, text-to-image at 4K |
 
 ### 🎬 Video Models
 

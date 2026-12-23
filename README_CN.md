@@ -46,6 +46,8 @@
 | `google/nano-banana-pro` | Gemini 3 Pro Image | 🎯 高分辨率图像，支持 asset / style 参考，组合限制以 Spec 为准 |
 | `google/nano-banana-2` | Gemini 3.1 Flash Image | 🎚️ 多档分辨率与参考图输入，档位和数量以 Spec 为准 |
 | `openai/gpt-image-2` | OpenAI gpt-image-2 | 🎛️ 图像生成与编辑，质量和分辨率组合以 Spec 为准 |
+| `mj-v8.2-imagine` | Midjourney V8.2 | Fast / Fast HD，最多 5 张参考图 |
+| `mj-v9-imagine` | Midjourney V9 | 1K / 2K 最多 1 张参考图，4K 文生图 |
 
 ### 🎬 视频模型
 
